@@ -21,8 +21,8 @@ microphone recordings.
 
 - On-device Qwen3-TTS synthesis through the `qwen3-tts.cpp` native runtime
 - Jetpack Compose UI with Studio, Voices, History, and Settings screens
-- Q4_K_M model download and loading from app-private storage
-- Voice profiles with microphone recording and speaker embedding extraction
+- Q4_K_M model download and loading from app-private storage for Qwen3-TTS 0.6B and 1.7B
+- Voice profiles with microphone recording, reference-audio cloning, and speaker embedding extraction
 - Local generation history with playback, stop, delete, and WAV export
 - CPU runtime path for Android devices
 - Progress output with elapsed time, estimated audio length, and history-based ETA
@@ -30,10 +30,11 @@ microphone recordings.
 
 ## Model
 
-The app uses this model package:
+The app offers these model packages:
 
 - `qwen-tokenizer-12hz-Q4_K_M.gguf`
-- `qwen-talker-0.6b-base-Q4_K_M.gguf`
+- `qwen-talker-0.6b-base-Q4_K_M.gguf` (Qwen3-TTS 0.6B)
+- `qwen-talker-1.7b-base-Q4_K_M.gguf` (Qwen3-TTS 1.7B)
 
 Model files are downloaded from
 [`Serveurperso/Qwen3-TTS-GGUF`](https://huggingface.co/Serveurperso/Qwen3-TTS-GGUF)
@@ -83,7 +84,7 @@ With a device connected through ADB:
 adb install -r app\build\outputs\apk\release\app-release.apk
 ```
 
-On first launch, open Settings and download the Q4_K_M model package.
+On first launch, open Settings, choose the 0.6B or 1.7B model, and download its Q4_K_M package. Recorded voice profiles retain their WAV reference audio and can be used as the synthesis input for either model.
 
 ## Repository Layout
 

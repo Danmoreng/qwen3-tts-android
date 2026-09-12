@@ -167,7 +167,17 @@ private object QwenModel {
         tokenizerSizeBytes = 254_974_752L,
     )
 
-    val variants = listOf(defaultVariant)
+    val largeVariant: ModelVariant = variant(
+        id = "1.7b_q4_k_m",
+        label = "1.7B Q4_K_M",
+        displayName = "Qwen3-TTS 1.7B Q4_K_M",
+        talkerName = "qwen-talker-1.7b-base-Q4_K_M.gguf",
+        tokenizerName = "qwen-tokenizer-12hz-Q4_K_M.gguf",
+        talkerSizeBytes = 1_219_245_248L,
+        tokenizerSizeBytes = 254_974_752L,
+    )
+
+    val variants = listOf(defaultVariant, largeVariant)
 
     val obsoleteFileNames = setOf(
         "qwen-talker-0.6b-base-Q8_0.gguf",
@@ -441,6 +451,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     try {
                         native.synthesize(
                             text = text,
+                            referenceWav = selectedVoice?.referenceWavPath,
                             speakerEmbeddingPath = selectedVoice?.speakerEmbeddingPath,
                             params = QwenEngine.NativeParams(languageId = _uiState.value.selectedLanguageId),
                         )
@@ -1361,6 +1372,7 @@ private fun SettingsScreen(viewModel: MainViewModel) {
             state = state,
             onDownload = viewModel::downloadModel,
             onLoad = viewModel::loadModel,
+            onModelChange = viewModel::selectModel,
         )
         RuntimePanel(
             state = state,
@@ -1525,15 +1537,45 @@ private fun LanguageDropdown(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ModelPanel(
     state: QwenTtsUiState,
     onDownload: () -> Unit,
     onLoad: () -> Unit,
+    onModelChange: (String) -> Unit,
 ) {
     val selectedVariant = QwenModel.variantById(state.selectedModelId)
+    var expanded by remember { mutableStateOf(false) }
     ElevatedCard(colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            ExposedDropdownMenuBox(
+                expanded = expanded,
+                onExpandedChange = { if (!state.busy) expanded = it },
+            ) {
+                OutlinedTextField(
+                    value = selectedVariant.displayName,
+                    onValueChange = {},
+                    readOnly = true,
+                    enabled = !state.busy,
+                    modifier = Modifier
+                        .menuAnchor()
+                        .fillMaxWidth(),
+                    label = { Text("Model") },
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                )
+                ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                    QwenModel.variants.forEach { variant ->
+                        DropdownMenuItem(
+                            text = { Text(variant.displayName) },
+                            onClick = {
+                                expanded = false
+                                onModelChange(variant.id)
+                            },
+                        )
+                    }
+                }
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.GraphicEq, contentDescription = null)
                 Spacer(Modifier.width(10.dp))
